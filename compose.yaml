@@ -1,3 +1,4 @@
+
 services:
   train:
     build:
@@ -8,6 +9,26 @@ services:
       - .env
 
     volumes:
-      - ./models:/app/models
+      - model_data:/app/models
 
     command: python -m src.train
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile_api
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - model_data:/app/models
+
+    depends_on:
+      train:
+        condition: service_completed_successfully
+
+    restart: unless-stopped
+
+volumes:
+  model_data:
